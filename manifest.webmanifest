@@ -1,0 +1,12 @@
+{
+  "name": "Алфавит-прыжки",
+  "short_name": "Алфавит",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1b1b2a",
+  "theme_color": "#ff6b6b",
+  "icons": [
+    { "src": "assets/img/splash.jpg", "sizes": "512x512", "type": "image/jpeg" }
+  ]
+}

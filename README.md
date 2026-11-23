@@ -1,0 +1,84 @@
+# Алфавит-прыжки (Alphabet Jump)
+
+A browser game for Аня: jump across lettered/syllable cubes to practice
+reading. Static HTML/CSS/vanilla JS, no backend, no build step.
+
+## Status: playable prototype
+
+Everything in the spec is implemented **except** real recorded audio and
+the live Azure deployment, which both need accounts/keys only the project
+owner has:
+
+- **Voice & TTS**: the game currently speaks every prompt with the
+  browser's built-in `speechSynthesis` (see `js/audio.js`). This is a
+  stand-in only — the spec explicitly wants identical-everywhere
+  pre-recorded MP3s. Run `tools/generate_audio.py` with an Azure AI Speech
+  key to generate the real files; the game will automatically prefer a
+  real MP3 over the speech-synthesis fallback as soon as one exists at
+  `assets/audio/<lang>/<slug>.mp3`.
+- **Sound effects** (jump, correct, wrong, wall, fall, win fanfare):
+  currently a tiny synthesized beep per effect (see `BEEP_FALLBACKS` in
+  `js/audio.js`). Drop royalty-free MP3s into `assets/sfx/` named
+  `jump.mp3`, `correct.mp3`, `wrong.mp3`, `wall.mp3`, `fall.mp3`, `win.mp3`
+  to replace them — same "real file wins" auto-fallback.
+- **Azure Static Web Apps deployment**: not yet set up. Push this folder
+  to a (private, recommended — it includes a personal photo) GitHub repo,
+  then create a Static Web App in the Azure Portal (Free plan) pointing at
+  it with "App location" = `/` and no build step. Azure will generate the
+  GitHub Actions workflow for you on first connect.
+
+## Try it locally
+
+Just open `index.html` in a browser, or serve the folder with any static
+file server (needed for the `fetch()` calls that load `data/*.json` to
+work — opening via `file://` directly will fail those fetches in most
+browsers):
+
+```powershell
+python -m http.server 8080
+```
+
+Then visit `http://localhost:8080/`.
+
+## Project structure
+
+See `index.html` / `js/` / `data/` / `assets/` — matches the structure in
+the spec. Key tunables live in `js/config.js` (round counts, cube counts,
+star thresholds, and all Hard-level wall-speed constants).
+
+## Assumptions made while building (confirm / adjust as needed)
+
+1. **Letters spoken as sounds, not names** (spec default), except Ъ and
+   Ь(/uk Ь), which use their name — see `letterNames` in
+   `data/alphabets.json`. Generic TTS voices often still say the letter's
+   *name* rather than its phoneme; review the generated audio with Аня
+   and adjust (see the note in `tools/generate_audio.py`).
+2. **Win phrases** for uk/en/hr are the spec's own "assumption, to
+   confirm" text, unchanged — see `data/alphabets.json`.
+3. **Syllable lists** (`data/syllables.json`): Russian and Ukrainian use
+   standard primer (букварь) CV/VC syllables. English and Croatian lists
+   are a reasonable first pass (common consonant+vowel blends) rather
+   than linguistically curated sets — worth a native-speaker pass before
+   relying on them.
+4. **Hard-level wall tuning**: implemented exactly as specified (8.0s
+   start, 1.0s/60s step, 1.5s cap, 0.5s wrong-tap penalty, push-back on
+   correct) but needs real playtesting with Аня to feel right — all of
+   it is in one place, `CONFIG.hard` in `js/config.js`.
+5. **Access protection**: not yet decided — the deployed link will rely
+   on an unguessable URL + `robots.txt`/`noindex` for now. Azure Static
+   Web Apps' free-plan built-in auth (GitHub/Microsoft login with
+   invitations) is the next step if that's not enough.
+6. **Splash/icon image**: used the illustrated reference image you
+   provided directly as `assets/img/splash.jpg` (already stylised rather
+   than a raw photo, which is friendlier for the "don't get indexed"
+   privacy requirement). The character design (hair, antler motif, autumn
+   colours) in the Roblox screenshot you also sent was used only as a
+   style reference for the original SVG girl sprite in `index.html` /
+   `css/styles.css` — nothing from that screenshot is shipped as an asset.
+
+## What's not done yet
+
+- Real MP3 voice + sound effects (see above).
+- Azure deployment + GitHub Actions workflow.
+- Native-speaker review of the en/hr syllable lists.
+- Real playtesting/tuning of the Hard level's wall speed with Аня.
