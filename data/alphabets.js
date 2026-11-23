@@ -1,4 +1,7 @@
-{
+// Alphabet data, editable without touching any game logic.
+// Plain data on `window` (not fetched as JSON) so the game also works when
+// index.html is opened directly as a file, with no local server.
+window.ALPHABETS = {
   "ru": {
     "name": "Русский",
     "letters": ["А","Б","В","Г","Д","Е","Ё","Ж","З","И","Й","К","Л","М","Н","О","П","Р","С","Т","У","Ф","Х","Ц","Ч","Ш","Щ","Ъ","Ы","Ь","Э","Ю","Я"],
@@ -23,4 +26,4 @@
     "letterNames": {},
     "winPhrase": "Čestitam, Anja!"
   }
-}
+};

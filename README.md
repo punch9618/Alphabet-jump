@@ -29,10 +29,13 @@ owner has:
 
 ## Try it locally
 
-Just open `index.html` in a browser, or serve the folder with any static
-file server (needed for the `fetch()` calls that load `data/*.json` to
-work — opening via `file://` directly will fail those fetches in most
-browsers):
+Just double-click `index.html` to open it in a browser — no server
+needed. (Game data lives in `data/alphabets.js` / `data/syllables.js` as
+plain `<script>`-loaded globals specifically so this works with no local
+server; an earlier version used `fetch()` on `.json` files, which
+browsers silently block under `file://` and makes every button look
+unresponsive.) You can still serve it with any static file server if you
+prefer, e.g.:
 
 ```powershell
 python -m http.server 8080

@@ -29,13 +29,12 @@ window.Main = (function () {
     showScreen("menu");
   }
 
-  async function loadData() {
-    const [a, s] = await Promise.all([
-      fetch("data/alphabets.json").then((r) => r.json()),
-      fetch("data/syllables.json").then((r) => r.json())
-    ]);
-    alphabets = a;
-    syllables = s;
+  function loadData() {
+    // Loaded as plain <script> globals (data/alphabets.js, data/syllables.js),
+    // not fetched as JSON, so the game also works opened directly as a file
+    // with no local server.
+    alphabets = window.ALPHABETS;
+    syllables = window.SYLLABLES;
   }
 
   function starString(n) {
@@ -141,10 +140,10 @@ window.Main = (function () {
     );
   }
 
-  async function init() {
+  function init() {
     cacheScreens();
     preventAccidentalGestures();
-    await loadData();
+    loadData();
     renderAlphabetButtons();
     renderLevelStars();
     wireButtons();
