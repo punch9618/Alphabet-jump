@@ -43,6 +43,79 @@ window.Game = (function () {
     });
   }
 
+  function wait(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  // Center-to-center pixel offset from the girl to a cube, so the jump
+  // animation lands exactly on the tapped cube instead of a generic hop.
+  function computeOffset(fromEl, toEl) {
+    const a = fromEl.getBoundingClientRect();
+    const b = toEl.getBoundingClientRect();
+    return {
+      dx: b.left + b.width / 2 - (a.left + a.width / 2),
+      dy: b.top + b.height / 2 - (a.top + a.height / 2)
+    };
+  }
+
+  // Plays a transform animation on the girl via the Web Animations API
+  // (so the arc can use a per-tap dx/dy instead of fixed CSS keyframes),
+  // then releases it so the CSS idle-bob animation can resume normally.
+  function playGirlAnimation(keyframes, duration, easing) {
+    const anim = el.girl.animate(keyframes, { duration, easing, fill: "forwards" });
+    return anim.finished.then(
+      () => anim.cancel(),
+      () => anim.cancel()
+    );
+  }
+
+  function jumpTo(dx, dy, duration) {
+    return playGirlAnimation(
+      [
+        { transform: "translate(0px, 0px) rotate(0deg)" },
+        { transform: `translate(${dx * 0.35}px, ${dy - 70}px) rotate(-8deg)`, offset: 0.35 },
+        { transform: `translate(${dx * 0.75}px, ${dy - 20}px) rotate(6deg)`, offset: 0.7 },
+        { transform: `translate(${dx}px, ${dy}px) rotate(0deg)` }
+      ],
+      duration,
+      "ease-out"
+    );
+  }
+
+  function jumpBack(dx, dy, duration) {
+    return playGirlAnimation(
+      [
+        { transform: `translate(${dx}px, ${dy}px) rotate(0deg)` },
+        { transform: `translate(${dx * 0.65}px, ${dy - 50}px) rotate(6deg)`, offset: 0.3 },
+        { transform: `translate(${dx * 0.25}px, ${dy - 60}px) rotate(-6deg)`, offset: 0.65 },
+        { transform: "translate(0px, 0px) rotate(0deg)" }
+      ],
+      duration,
+      "ease-in-out"
+    );
+  }
+
+  // Hard level only: slides the whole cube strip off-screen left (as if
+  // left behind), then brings the next round's cubes in from the right —
+  // the "conveyor" the child is running along, away from the wall.
+  function slideCubesRowOut() {
+    const row = el.cubesRow;
+    row.style.transition = `transform ${window.CONFIG.anim.rowSlideDuration}ms ease`;
+    row.style.transform = "translateX(-120%)";
+    return wait(window.CONFIG.anim.rowSlideDuration);
+  }
+
+  function slideCubesRowIn(options, onTap) {
+    const row = el.cubesRow;
+    row.style.transition = "none";
+    row.style.transform = "translateX(120%)";
+    renderCubes(options, onTap);
+    void row.offsetWidth; // force reflow so the next transform change transitions
+    row.style.transition = `transform ${window.CONFIG.anim.rowSlideDuration}ms ease`;
+    row.style.transform = "translateX(0)";
+    return wait(window.CONFIG.anim.rowSlideDuration);
+  }
+
   function speakTarget(prompt) {
     window.AudioManager.speak(session.alphabetCode, prompt.audioKey, prompt.target);
   }
@@ -52,10 +125,19 @@ window.Game = (function () {
     if (next) window.AudioManager.preloadVoice(session.alphabetCode, [next.audioKey]);
   }
 
-  function startRound() {
+  function startRound({ conveyor } = {}) {
     const prompt = session.prompts[session.index];
-    session.locked = false;
-    renderCubes(prompt.options, handleTap);
+    if (conveyor) {
+      session.locked = true;
+      slideCubesRowOut().then(() => {
+        slideCubesRowIn(prompt.options, handleTap).then(() => {
+          session.locked = false;
+        });
+      });
+    } else {
+      session.locked = false;
+      renderCubes(prompt.options, handleTap);
+    }
     speakTarget(prompt);
     preloadNext();
     updateProgress();
@@ -66,7 +148,7 @@ window.Game = (function () {
     el.progressFill.style.width = pct + "%";
   }
 
-  function handleTap(value, cubeEl) {
+  async function handleTap(value, cubeEl) {
     if (session.locked) return;
     const prompt = session.prompts[session.index];
     if (value === prompt.target) {
@@ -75,23 +157,24 @@ window.Game = (function () {
       Array.from(el.cubesRow.children).forEach((c) => {
         if (c !== cubeEl) c.classList.add("cube-gone");
       });
-      el.girl.classList.remove("idle");
-      el.girl.classList.add("jump");
       window.AudioManager.playSfx("jump");
       if (session.wall) session.wall.onCorrect();
 
-      setTimeout(() => {
-        speakTarget(prompt);
-        el.girl.classList.remove("jump");
-        el.girl.classList.add("idle");
-        session.index += 1;
-        updateProgress();
-        if (session.index >= session.prompts.length) {
-          finishWin();
-        } else {
-          startRound();
-        }
-      }, window.CONFIG.anim.jumpDuration);
+      const { dx, dy } = computeOffset(el.girl, cubeEl);
+      el.girl.classList.remove("idle");
+      await jumpTo(dx, dy, window.CONFIG.anim.jumpOutDuration);
+      speakTarget(prompt);
+      await wait(window.CONFIG.anim.jumpStandPause);
+      await jumpBack(dx, dy, window.CONFIG.anim.jumpBackDuration);
+      el.girl.classList.add("idle");
+
+      session.index += 1;
+      updateProgress();
+      if (session.index >= session.prompts.length) {
+        finishWin();
+      } else {
+        startRound({ conveyor: session.levelKey === "hard" });
+      }
     } else {
       window.AudioManager.playSfx("wrong");
       cubeEl.classList.add("shake-wrong");
@@ -177,6 +260,9 @@ window.Game = (function () {
   function start({ alphabetCode, alphabetData, syllableData, levelKey }) {
     cacheEls();
     el.girl.className = "girl idle";
+    el.girl.style.transform = "";
+    el.cubesRow.style.transform = "";
+    el.cubesRow.style.transition = "";
     el.screenGame.classList.toggle("hard-mode", levelKey === "hard");
 
     let prompts;

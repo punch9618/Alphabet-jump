@@ -8,7 +8,7 @@ window.CONFIG = {
   // Cubes shown on screen per round, per level.
   cubesPerRound: {
     easy: 4,
-    medium: 6,
+    medium: 5,
     hard: 4
   },
 
@@ -40,10 +40,13 @@ window.CONFIG = {
 
   // Animation timings (ms).
   anim: {
-    jumpDuration: 650,
+    jumpOutDuration: 500,
+    jumpStandPause: 250,
+    jumpBackDuration: 450,
     shakeDuration: 400,
     fallDuration: 900,
-    cubeRevealStagger: 60
+    cubeRevealStagger: 60,
+    rowSlideDuration: 400
   },
 
   // Fireworks duration on the win screen (ms).
