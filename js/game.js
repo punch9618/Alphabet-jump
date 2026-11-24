@@ -1,5 +1,6 @@
-// Core game loop: renders cubes, handles taps, scoring, and (for Hard)
-// the chasing wall. One session per call to start().
+// Core game loop: renders cubes, handles taps, scoring, pause, and (for
+// Hard) the rolling cube belt + chasing wall. One session per call to
+// start().
 window.Game = (function () {
   const el = {};
   let session = null;
@@ -13,10 +14,12 @@ window.Game = (function () {
     el.lives = document.getElementById("lives");
     el.btnRepeat = document.getElementById("btn-repeat");
     el.btnPause = document.getElementById("btn-pause");
+    el.btnResume = document.getElementById("btn-resume");
+    el.pauseOverlay = document.getElementById("pause-overlay");
     el.wall = document.getElementById("wall");
     el.girl = document.getElementById("girl");
     el.cubesRow = document.getElementById("cubes-row");
-    el.holdHint = document.getElementById("hold-hint");
+    el.stanceCube = document.getElementById("stance-cube");
   }
 
   function renderHearts(lives, total) {
@@ -47,9 +50,9 @@ window.Game = (function () {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
 
-  // Pixel offset from the girl to a cube's TOP face, so the jump lands her
-  // standing on top of the tapped cube (feet on its top edge) instead of
-  // sunk into its center.
+  // Pixel offset from the girl to a target's TOP face, so the jump lands
+  // her standing on top of it (feet on its top edge) instead of sunk into
+  // its center.
   function computeOffset(fromEl, toEl) {
     const a = fromEl.getBoundingClientRect();
     const b = toEl.getBoundingClientRect();
@@ -96,33 +99,90 @@ window.Game = (function () {
     );
   }
 
-  // Hard level only: after landing on a cube at (startDx, startDy), she and
-  // the whole cube strip ride left together at a constant speed — a real
-  // conveyor, not a slide transition — until the used cubes are well off
-  // screen, then both snap back to their resting spot (invisible at that
-  // point) and the next round's cubes are rendered.
-  function conveyorAdvance(startDx, startDy) {
-    return new Promise((resolve) => {
-      const distance = el.scene.clientWidth * 1.4;
-      const duration = window.CONFIG.hard.conveyorDurationMs;
-      const startTime = performance.now();
+  // The cube she's currently standing on (if any) drops away. It's a
+  // disposable visual clone of the stance cube, so the real #stance-cube
+  // element is immediately free to be reused for the next arrival.
+  function ejectOldStance() {
+    if (el.stanceCube.classList.contains("hidden")) return;
+    const ghost = el.stanceCube.cloneNode(true);
+    ghost.id = "";
+    ghost.classList.remove("hidden");
+    ghost.classList.add("cube-fall");
+    ghost.style.transform = el.stanceCube.style.transform || "";
+    el.scene.appendChild(ghost);
+    window.AudioManager.playSfx("fall");
+    setTimeout(() => ghost.remove(), window.CONFIG.anim.cubeFallDuration + 50);
+  }
 
-      function frame(now) {
-        const t = Math.min(1, (now - startTime) / duration);
-        const driftX = -distance * t;
-        el.cubesRow.style.transition = "none";
-        el.cubesRow.style.transform = `translateX(${driftX}px)`;
-        el.girl.style.transform = `translate(${startDx + driftX}px, ${startDy}px) rotate(0deg)`;
-        if (t < 1) {
-          requestAnimationFrame(frame);
-        } else {
-          el.cubesRow.style.transform = "translateX(0px)";
-          el.girl.style.transform = "translate(0px, 0px) rotate(0deg)";
-          resolve();
-        }
-      }
-      requestAnimationFrame(frame);
+  // Hard level only: the tapped cube (and the girl riding it) travel from
+  // the tap position back to the fixed stance spot, the 4 unused cubes
+  // FLIP-shift left to close the gap, and a fresh cube slides in on the
+  // right — a real rolling belt, one cube changes at a time.
+  async function settleHardRound(tappedCubeEl, tappedIndex, dx, dy) {
+    const next = session.hardBelt.advance(tappedIndex);
+
+    ejectOldStance();
+
+    // Measure the stance slot's natural resting rect.
+    el.stanceCube.style.transition = "none";
+    el.stanceCube.style.transform = "translate(0px, 0px)";
+    el.stanceCube.classList.remove("hidden");
+    const stanceRestRect = el.stanceCube.getBoundingClientRect();
+
+    const tappedRect = tappedCubeEl.getBoundingClientRect();
+    const offsetX = tappedRect.left - stanceRestRect.left;
+    const offsetY = tappedRect.top - stanceRestRect.top;
+
+    el.stanceCube.style.background = tappedCubeEl.style.background;
+    el.stanceCube.textContent = tappedCubeEl.textContent;
+    el.stanceCube.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+    void el.stanceCube.offsetWidth; // force reflow before transitioning
+    tappedCubeEl.remove();
+
+    // FLIP the 4 surviving cubes into their new slots; the 5th (brand new)
+    // cube keeps its normal cubeIn fade-in.
+    const survivorRectsBefore = Array.from(el.cubesRow.children).map((c) => c.getBoundingClientRect());
+    renderCubes(next.options, handleTap);
+    const newChildren = Array.from(el.cubesRow.children);
+    survivorRectsBefore.forEach((oldRect, i) => {
+      const cubeEl = newChildren[i];
+      const newRect = cubeEl.getBoundingClientRect();
+      const flipDx = oldRect.left - newRect.left;
+      const flipDy = oldRect.top - newRect.top;
+      cubeEl.style.animation = "none";
+      cubeEl.style.transition = "none";
+      cubeEl.style.opacity = "1";
+      cubeEl.style.transform = `translate(${flipDx}px, ${flipDy}px)`;
+      void cubeEl.offsetWidth;
+      cubeEl.style.transition = `transform ${window.CONFIG.anim.stanceRideDuration}ms ease`;
+      cubeEl.style.transform = "translate(0px, 0px)";
     });
+
+    // Girl's clean (untransformed) rect, to compute precisely where she
+    // needs to end up standing on the stance cube's top face.
+    const savedGirlTransform = el.girl.style.transform;
+    el.girl.style.transform = "translate(0px, 0px)";
+    const baseGirlRect = el.girl.getBoundingClientRect();
+    el.girl.style.transform = savedGirlTransform;
+    const finalDx = stanceRestRect.left + stanceRestRect.width / 2 - (baseGirlRect.left + baseGirlRect.width / 2);
+    const finalDy = stanceRestRect.top - baseGirlRect.bottom;
+
+    el.stanceCube.style.transition = `transform ${window.CONFIG.anim.stanceRideDuration}ms ease`;
+    el.stanceCube.style.transform = "translate(0px, 0px)";
+
+    await playGirlAnimation(
+      [
+        { transform: `translate(${dx}px, ${dy}px) rotate(0deg)` },
+        { transform: `translate(${finalDx}px, ${finalDy}px) rotate(0deg)` }
+      ],
+      window.CONFIG.anim.stanceRideDuration,
+      "ease"
+    );
+    el.girl.style.transform = `translate(${finalDx}px, ${finalDy}px) rotate(0deg)`;
+  }
+
+  function currentPrompt() {
+    return session.levelKey === "hard" ? session.hardBelt.current() : session.prompts[session.index];
   }
 
   function speakTarget(prompt) {
@@ -130,12 +190,18 @@ window.Game = (function () {
   }
 
   function preloadNext() {
-    const next = session.prompts[session.index + 1];
-    if (next) window.AudioManager.preloadVoice(session.alphabetCode, [next.audioKey]);
+    let nextKey = null;
+    if (session.levelKey === "hard") {
+      nextKey = session.hardBelt.peekNextTarget();
+    } else {
+      const next = session.prompts[session.index + 1];
+      nextKey = next ? next.audioKey : null;
+    }
+    if (nextKey) window.AudioManager.preloadVoice(session.alphabetCode, [nextKey]);
   }
 
   function startRound() {
-    const prompt = session.prompts[session.index];
+    const prompt = currentPrompt();
     session.locked = false;
     renderCubes(prompt.options, handleTap);
     speakTarget(prompt);
@@ -144,23 +210,26 @@ window.Game = (function () {
   }
 
   function updateProgress() {
-    const pct = (session.index / session.prompts.length) * 100;
+    const pct = (session.index / window.CONFIG.roundsToWin) * 100;
     el.progressFill.style.width = pct + "%";
   }
 
   async function handleTap(value, cubeEl) {
-    if (session.locked) return;
-    const prompt = session.prompts[session.index];
+    if (session.locked || session.paused) return;
+    const prompt = currentPrompt();
     if (value === prompt.target) {
       session.locked = true;
       window.AudioManager.playSfx("correct");
-      Array.from(el.cubesRow.children).forEach((c) => {
-        if (c !== cubeEl) c.classList.add("cube-gone");
-      });
+      const isHard = session.levelKey === "hard";
+      const tappedIndex = Array.from(el.cubesRow.children).indexOf(cubeEl);
+      if (!isHard) {
+        Array.from(el.cubesRow.children).forEach((c) => {
+          if (c !== cubeEl) c.classList.add("cube-gone");
+        });
+      }
       window.AudioManager.playSfx("jump");
       if (session.wall) session.wall.onCorrect();
 
-      const isHard = session.levelKey === "hard";
       const { dx, dy } = computeOffset(el.girl, cubeEl);
       el.girl.classList.remove("idle");
       await jumpTo(dx, dy, window.CONFIG.anim.jumpOutDuration);
@@ -170,10 +239,10 @@ window.Game = (function () {
 
       session.index += 1;
       updateProgress();
-      const levelFinished = session.index >= session.prompts.length;
+      const levelFinished = session.index >= window.CONFIG.roundsToWin;
 
       if (isHard && !levelFinished) {
-        await conveyorAdvance(dx, dy);
+        await settleHardRound(cubeEl, tappedIndex, dx, dy);
         el.girl.classList.add("idle");
       } else {
         await jumpBack(dx, dy, window.CONFIG.anim.jumpBackDuration);
@@ -233,12 +302,13 @@ window.Game = (function () {
       renderHearts(livesLeft, window.CONFIG.hard.lives);
       el.girl.classList.remove("fall");
       el.girl.classList.add("idle");
+      el.girl.style.transform = "translate(0px, 0px) rotate(0deg)";
       if (livesLeft <= 0) {
         stopWallLoop();
         window.Main.onGameOver();
       } else {
         session.locked = false;
-        speakTarget(session.prompts[session.index]);
+        speakTarget(currentPrompt());
       }
     }, window.CONFIG.anim.fallDuration);
   }
@@ -249,7 +319,7 @@ window.Game = (function () {
     const dt = Math.min(0.1, (ts - session.lastTs) / 1000);
     session.lastTs = ts;
 
-    if (!session.locked) {
+    if (!session.locked && !session.paused) {
       const result = session.wall.tick(dt);
       const fraction = session.wall.getFraction();
       const startPct = -12;
@@ -267,44 +337,45 @@ window.Game = (function () {
     rafId = null;
   }
 
+  function setPaused(paused) {
+    if (!session) return;
+    session.paused = paused;
+    el.pauseOverlay.classList.toggle("hidden", !paused);
+  }
+
   function start({ alphabetCode, alphabetData, syllableData, levelKey }) {
     cacheEls();
     el.girl.className = "girl idle";
     el.girl.style.transform = "";
-    el.cubesRow.style.transform = "";
-    el.cubesRow.style.transition = "";
+    el.stanceCube.classList.add("hidden");
+    el.stanceCube.style.transform = "";
+    el.stanceCube.style.transition = "";
+    el.pauseOverlay.classList.add("hidden");
     el.screenGame.classList.toggle("hard-mode", levelKey === "hard");
-
-    let prompts;
-    if (levelKey === "easy") prompts = window.Levels.easy.generate(alphabetData);
-    else if (levelKey === "medium") prompts = window.Levels.medium.generate(syllableData);
-    else prompts = window.Levels.hard.generate(alphabetData);
 
     session = {
       alphabetCode,
       alphabetData,
       levelKey,
-      prompts,
+      prompts: null,
+      hardBelt: null,
       index: 0,
       mistakes: 0,
       locked: false,
+      paused: false,
       wall: levelKey === "hard" ? window.Levels.hard.createWallController() : null,
       lastTs: null
     };
 
-    el.btnRepeat.onclick = () => speakTarget(session.prompts[session.index]);
+    if (levelKey === "easy") session.prompts = window.Levels.easy.generate(alphabetData);
+    else if (levelKey === "medium") session.prompts = window.Levels.medium.generate(syllableData);
+    else session.hardBelt = window.Levels.hard.createBeltGenerator(alphabetData);
+
+    el.btnRepeat.onclick = () => speakTarget(currentPrompt());
     if (!initialized) {
       initialized = true;
-      window.Utils.attachHoldToConfirm(
-        el.btnPause,
-        window.CONFIG.parentHoldMs,
-        () => {
-          stopWallLoop();
-          window.Main.showMenu();
-        },
-        () => el.holdHint.classList.remove("hidden"),
-        () => el.holdHint.classList.add("hidden")
-      );
+      el.btnPause.addEventListener("click", () => setPaused(true));
+      el.btnResume.addEventListener("click", () => setPaused(false));
     }
 
     if (session.wall) {

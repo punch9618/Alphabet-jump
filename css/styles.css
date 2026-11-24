@@ -173,7 +173,7 @@ button {
 .hud {
   position: absolute;
   top: 10px;
-  left: 10px;
+  left: 80px;
   right: 10px;
   display: flex;
   align-items: center;
@@ -237,13 +237,10 @@ button {
   width: 14%;
   max-width: 150px;
   transition: left 0.1s linear;
-  z-index: 10;
+  z-index: 11;
   filter: drop-shadow(0 6px 4px rgba(0,0,0,0.25));
 }
-.girl svg { width: 100%; display: block; }
-
-.girl .girl-arm-back { transform-origin: 70px 112px; }
-.girl .girl-arm-front { transform-origin: 94px 112px; }
+.girl img { width: 100%; display: block; pointer-events: none; }
 
 .girl.idle { animation: idleBob 1.6s ease-in-out infinite; }
 @keyframes idleBob {
@@ -258,12 +255,6 @@ button {
   75% { transform: translateX(4%); }
 }
 
-.girl.happy .girl-arm-back { animation: armWave 0.6s ease-in-out infinite; }
-.girl.happy .girl-arm-front { animation: armWave 0.6s ease-in-out infinite reverse; }
-@keyframes armWave {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(-35deg); }
-}
 .girl.happy { animation: happyBounce 0.5s ease-in-out infinite; }
 @keyframes happyBounce {
   0%, 100% { transform: translateY(0) scale(1); }
@@ -289,8 +280,8 @@ button {
 
 .cube {
   flex: 1 1 0;
-  min-width: 96px;
-  max-width: 150px;
+  min-width: 68px;
+  max-width: 104px;
   aspect-ratio: 1 / 1;
   border-radius: 18px;
   display: flex;
@@ -322,18 +313,54 @@ button {
 .cube.cube-gone { animation: cubeGone 0.3s ease forwards; pointer-events: none; }
 @keyframes cubeGone { to { opacity: 0; transform: translateY(-20px) scale(0.6); } }
 
-.hold-hint {
-  position: absolute;
-  top: 70px;
-  right: 10px;
-  background: rgba(0,0,0,0.6);
-  color: #fff;
-  padding: 6px 12px;
-  border-radius: 10px;
-  font-size: 14px;
-  z-index: 30;
+.cube.cube-fall { animation: cubeFall 0.45s ease forwards; pointer-events: none; }
+@keyframes cubeFall {
+  to { transform: translateY(70px) rotate(18deg); opacity: 0; }
 }
-.hold-hint.hidden { display: none; }
+
+/* Hard level: the cube she's currently standing on, sitting on the platform. */
+.stance-cube {
+  position: absolute;
+  left: 4%;
+  bottom: 28%;
+  width: 16%;
+  max-width: 104px;
+  aspect-ratio: 1 / 1;
+  z-index: 5;
+}
+.stance-cube.hidden { opacity: 0; visibility: hidden; }
+
+.back-button {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 21;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.pause-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background: rgba(20, 20, 35, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pause-overlay.hidden { display: none; }
+.pause-card {
+  background: #fff;
+  border-radius: 24px;
+  padding: 4vh 6vw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+}
+.pause-card h2 { margin: 0; font-size: clamp(24px, 3vw, 34px); }
 
 /* ---------- Win / Game over ---------- */
 #screen-win, #screen-gameover {

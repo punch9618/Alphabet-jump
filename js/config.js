@@ -9,7 +9,7 @@ window.CONFIG = {
   cubesPerRound: {
     easy: 4,
     medium: 5,
-    hard: 4
+    hard: 5
   },
 
   // Medium level: how many of the 40 prompts are direct (CV) syllables
@@ -23,17 +23,17 @@ window.CONFIG = {
     { maxMistakes: Infinity, stars: 1 }
   ],
 
-  // Hard level: the chasing wall.
+  // Hard level: the chasing wall. Tuned fast/competitive per feedback —
+  // "the wall was too slow".
   hard: {
     lives: 3,
-    startSecondsPerLetter: 6.0,
-    speedupStep: 1.0,       // seconds removed per interval
-    speedupIntervalMs: 45000, // every 45s of play (faster ramp-up = more competitive)
-    minSecondsPerLetter: 1.5, // cap, game must stay winnable here
+    startSecondsPerLetter: 4.0,
+    speedupStep: 1.2,       // seconds removed per interval
+    speedupIntervalMs: 30000, // every 30s of play (fast ramp-up)
+    minSecondsPerLetter: 1.2, // cap, game must stay winnable here
     correctPushBackSeconds: 3.0, // wall moves back this many "seconds" worth of distance on a correct tap
-    wrongPenaltySeconds: 0.7,    // wall moves closer by this many "seconds" worth of distance on a wrong tap
-    startDistanceUnits: 9.0,     // distance (same units as above) the wall starts/resets to
-    conveyorDurationMs: 700      // how long the cube strip (and the girl riding it) takes to ride left between rounds
+    wrongPenaltySeconds: 1.0,    // wall moves closer by this many "seconds" worth of distance on a wrong tap
+    startDistanceUnits: 9.0      // distance (same units as above) the wall starts/resets to
   },
 
   // Press-and-hold duration (ms) for parent-protected controls.
@@ -46,7 +46,12 @@ window.CONFIG = {
     jumpBackDuration: 450,
     shakeDuration: 400,
     fallDuration: 900,
-    cubeRevealStagger: 60
+    cubeRevealStagger: 60,
+    // Hard level's rolling belt: the tapped cube + girl riding it travel
+    // from the tap position back to the fixed stance spot, the cube she
+    // leaves behind drops away, and a fresh cube slides in on the right.
+    stanceRideDuration: 400,
+    cubeFallDuration: 450
   },
 
   // Fireworks duration on the win screen (ms).

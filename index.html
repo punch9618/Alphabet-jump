@@ -7,7 +7,7 @@
 <title>Алфавит-прыжки</title>
 <link rel="icon" href="assets/img/splash.jpg" />
 <link rel="manifest" href="manifest.webmanifest" />
-<link rel="stylesheet" href="css/styles.css" />
+<link rel="stylesheet" href="css/styles.css?v=3" />
 </head>
 <body>
 
@@ -49,6 +49,8 @@
   <section id="screen-game" class="screen">
     <div id="game-scene" class="scene">
 
+      <button id="btn-back-game" class="icon-button back-button" aria-label="В меню">&#8592;</button>
+
       <div class="hud">
         <div id="progress-bar" class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
         <div id="lives" class="lives"></div>
@@ -60,95 +62,30 @@
       <div id="wall" class="wall"></div>
 
       <div class="platform"></div>
+      <div id="stance-cube" class="cube stance-cube hidden"></div>
 
       <div id="girl" class="girl idle">
-        <svg viewBox="0 0 160 200" xmlns="http://www.w3.org/2000/svg">
-          <ellipse class="girl-shadow" cx="85" cy="192" rx="38" ry="7"/>
-          <g class="girl-tail">
-            <path d="M55 138 C30 132 18 148 28 162 C14 158 10 178 30 182 C22 190 36 198 54 188 C62 184 64 170 60 158 C66 150 64 140 55 138 Z" fill="#6b4a37"/>
-            <path d="M40 150 C34 146 28 152 34 158 C38 162 44 158 40 150 Z" fill="#5a3c2c" opacity="0.5"/>
-          </g>
-          <g class="girl-leg-back">
-            <path d="M62 150 L78 150 L72 184 L54 184 Z" fill="#5c2a1e"/>
-            <rect x="50" y="182" width="26" height="12" rx="5" fill="#241a16"/>
-            <rect x="50" y="186" width="26" height="3" fill="#8a3b2b"/>
-          </g>
-          <path d="M64 106 C56 106 50 118 52 138 C54 156 66 166 86 166 C106 166 116 154 114 136 C112 116 102 106 92 106 Z" fill="#5c2a1e"/>
-          <g class="girl-arm-back">
-            <path d="M70 112 C60 116 52 124 52 136 C52 142 60 144 64 138 C68 130 72 120 76 114 Z" fill="#8a3b2b"/>
-          </g>
-          <path d="M104 44 C86 44 74 58 74 78 C74 96 80 112 76 130 C72 150 64 166 58 178 L70 180 C78 162 84 144 86 124 C88 106 90 90 96 76 C100 66 106 56 116 50 Z" fill="#4a3425"/>
-          <g class="girl-leg-front">
-            <path d="M86 150 L102 150 L106 184 L88 184 Z" fill="#5c2a1e"/>
-            <rect x="84" y="182" width="26" height="12" rx="5" fill="#241a16"/>
-            <rect x="84" y="186" width="26" height="3" fill="#8a3b2b"/>
-          </g>
-          <circle cx="112" cy="72" r="26" fill="#f2c9a0"/>
-          <path d="M96 66 C90 64 87 72 93 76 C97 78 99 72 96 66 Z" fill="#e5b994"/>
-          <path d="M88 60 C86 44 98 34 114 34 C130 34 140 44 140 58 C140 50 130 44 118 46 C106 48 96 52 92 62 Z" fill="#4a3425"/>
-          <path d="M120 36 C118 20 124 6 132 4 C128 14 130 24 126 34 Z" fill="#6b4a37"/>
-          <path d="M128 34 C132 18 142 8 148 12 C140 18 136 28 134 36 Z" fill="#6b4a37"/>
-          <path d="M136 74 C142 74 143 80 137 81 C134 81 133 76 136 74 Z" fill="#e5b994"/>
-          <circle class="girl-eye" cx="124" cy="70" r="4.4" fill="#2b2017"/>
-          <circle cx="125.3" cy="68.5" r="1.1" fill="#fff"/>
-          <ellipse cx="114" cy="80" rx="6" ry="4" fill="#f6a6b2" opacity="0.6"/>
-          <path class="girl-mouth" d="M126 84 Q133 88 139 84" stroke="#b5594a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-          <g class="girl-arm-front">
-            <path d="M94 112 C108 108 122 110 127 120 C129 126 123 130 117 126 C110 120 102 116 92 116 Z" fill="#e8772b"/>
-            <path d="M96 114 C100 112 104 111 108 111 L110 118 C106 118 101 119 98 121 Z" fill="#241a16"/>
-            <path d="M106 111 C112 110 118 111 122 114 L124 121 C120 118 115 117 110 118 Z" fill="#241a16"/>
-          </g>
-        </svg>
+        <img class="girl-sprite-img" src="assets/img/girl.webp" alt="" />
       </div>
 
       <div id="cubes-row" class="cubes-row"></div>
 
-      <div id="hold-hint" class="hold-hint hidden">Удерживай ещё немного&hellip;</div>
+      <div id="pause-overlay" class="pause-overlay hidden">
+        <div class="pause-card">
+          <h2>Пауза</h2>
+          <button id="btn-resume" class="big-button">Продолжить</button>
+        </div>
+      </div>
     </div>
   </section>
 
   <!-- 4. Win screen -->
   <section id="screen-win" class="screen">
+    <button id="btn-back-win" class="icon-button back-button" aria-label="В меню">&#8592;</button>
     <canvas id="win-canvas" class="win-canvas"></canvas>
     <div class="win-card">
       <div id="win-girl" class="girl happy win-girl">
-        <svg viewBox="0 0 160 200" xmlns="http://www.w3.org/2000/svg">
-          <ellipse class="girl-shadow" cx="85" cy="192" rx="38" ry="7"/>
-          <g class="girl-tail">
-            <path d="M55 138 C30 132 18 148 28 162 C14 158 10 178 30 182 C22 190 36 198 54 188 C62 184 64 170 60 158 C66 150 64 140 55 138 Z" fill="#6b4a37"/>
-            <path d="M40 150 C34 146 28 152 34 158 C38 162 44 158 40 150 Z" fill="#5a3c2c" opacity="0.5"/>
-          </g>
-          <g class="girl-leg-back">
-            <path d="M62 150 L78 150 L72 184 L54 184 Z" fill="#5c2a1e"/>
-            <rect x="50" y="182" width="26" height="12" rx="5" fill="#241a16"/>
-            <rect x="50" y="186" width="26" height="3" fill="#8a3b2b"/>
-          </g>
-          <path d="M64 106 C56 106 50 118 52 138 C54 156 66 166 86 166 C106 166 116 154 114 136 C112 116 102 106 92 106 Z" fill="#5c2a1e"/>
-          <g class="girl-arm-back">
-            <path d="M70 112 C60 116 52 124 52 136 C52 142 60 144 64 138 C68 130 72 120 76 114 Z" fill="#8a3b2b"/>
-          </g>
-          <path d="M104 44 C86 44 74 58 74 78 C74 96 80 112 76 130 C72 150 64 166 58 178 L70 180 C78 162 84 144 86 124 C88 106 90 90 96 76 C100 66 106 56 116 50 Z" fill="#4a3425"/>
-          <g class="girl-leg-front">
-            <path d="M86 150 L102 150 L106 184 L88 184 Z" fill="#5c2a1e"/>
-            <rect x="84" y="182" width="26" height="12" rx="5" fill="#241a16"/>
-            <rect x="84" y="186" width="26" height="3" fill="#8a3b2b"/>
-          </g>
-          <circle cx="112" cy="72" r="26" fill="#f2c9a0"/>
-          <path d="M96 66 C90 64 87 72 93 76 C97 78 99 72 96 66 Z" fill="#e5b994"/>
-          <path d="M88 60 C86 44 98 34 114 34 C130 34 140 44 140 58 C140 50 130 44 118 46 C106 48 96 52 92 62 Z" fill="#4a3425"/>
-          <path d="M120 36 C118 20 124 6 132 4 C128 14 130 24 126 34 Z" fill="#6b4a37"/>
-          <path d="M128 34 C132 18 142 8 148 12 C140 18 136 28 134 36 Z" fill="#6b4a37"/>
-          <path d="M136 74 C142 74 143 80 137 81 C134 81 133 76 136 74 Z" fill="#e5b994"/>
-          <circle class="girl-eye" cx="124" cy="69" r="4.7" fill="#2b2017"/>
-          <circle cx="125.4" cy="67.3" r="1.2" fill="#fff"/>
-          <ellipse cx="114" cy="80" rx="6" ry="4" fill="#f6a6b2" opacity="0.6"/>
-          <path class="girl-mouth" d="M123 82 Q133 92 142 82" stroke="#b5594a" stroke-width="2.8" fill="none" stroke-linecap="round"/>
-          <g class="girl-arm-front">
-            <path d="M94 112 C108 108 122 110 127 120 C129 126 123 130 117 126 C110 120 102 116 92 116 Z" fill="#e8772b"/>
-            <path d="M96 114 C100 112 104 111 108 111 L110 118 C106 118 101 119 98 121 Z" fill="#241a16"/>
-            <path d="M106 111 C112 110 118 111 122 114 L124 121 C120 118 115 117 110 118 Z" fill="#241a16"/>
-          </g>
-        </svg>
+        <img class="girl-sprite-img" src="assets/img/girl.webp" alt="" />
       </div>
       <h2 id="win-title" class="win-title">Поздравляю!</h2>
       <div id="win-stars" class="win-stars"></div>
@@ -161,6 +98,7 @@
 
   <!-- 5. Game over (Hard level) -->
   <section id="screen-gameover" class="screen">
+    <button id="btn-back-gameover" class="icon-button back-button" aria-label="В меню">&#8592;</button>
     <div class="win-card">
       <h2 class="win-title">Ой!</h2>
       <p class="gameover-text">Попробуем ещё раз?</p>
@@ -171,17 +109,18 @@
     </div>
   </section>
 
-  <script src="data/alphabets.js?v=2"></script>
-  <script src="data/syllables.js?v=2"></script>
-  <script src="js/config.js?v=2"></script>
-  <script src="js/storage.js?v=2"></script>
-  <script src="js/audio.js?v=2"></script>
-  <script src="js/effects.js?v=2"></script>
-  <script src="js/utils.js?v=2"></script>
-  <script src="js/levels/easy.js?v=2"></script>
-  <script src="js/levels/medium.js?v=2"></script>
-  <script src="js/levels/hard.js?v=2"></script>
-  <script src="js/game.js?v=2"></script>
-  <script src="js/main.js?v=2"></script>
+  <script src="data/alphabets.js?v=3"></script>
+  <script src="data/syllables.js?v=3"></script>
+  <script src="js/config.js?v=3"></script>
+  <script src="js/storage.js?v=3"></script>
+  <script src="js/audio.js?v=3"></script>
+  <script src="js/effects.js?v=3"></script>
+  <script src="js/character-sprite.js?v=3"></script>
+  <script src="js/utils.js?v=3"></script>
+  <script src="js/levels/easy.js?v=3"></script>
+  <script src="js/levels/medium.js?v=3"></script>
+  <script src="js/levels/hard.js?v=3"></script>
+  <script src="js/game.js?v=3"></script>
+  <script src="js/main.js?v=3"></script>
 </body>
 </html>

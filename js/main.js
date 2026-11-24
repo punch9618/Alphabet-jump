@@ -110,6 +110,10 @@ window.Main = (function () {
     document.getElementById("btn-retry").addEventListener("click", startSelectedGame);
     document.getElementById("btn-gameover-menu").addEventListener("click", showMenu);
 
+    document.getElementById("btn-back-game").addEventListener("click", showMenu);
+    document.getElementById("btn-back-win").addEventListener("click", showMenu);
+    document.getElementById("btn-back-gameover").addEventListener("click", showMenu);
+
     const resetBtn = document.getElementById("btn-reset-progress");
     const originalLabel = resetBtn.textContent;
     window.Utils.attachHoldToConfirm(
@@ -140,10 +144,19 @@ window.Main = (function () {
     );
   }
 
+  function loadCharacterSprite() {
+    window.CharacterSprite.loadProcessed("assets/img/girl.webp").then((dataUrl) => {
+      document.querySelectorAll(".girl-sprite-img").forEach((img) => {
+        img.src = dataUrl;
+      });
+    });
+  }
+
   function init() {
     cacheScreens();
     preventAccidentalGestures();
     loadData();
+    loadCharacterSprite();
     renderAlphabetButtons();
     renderLevelStars();
     wireButtons();

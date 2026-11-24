@@ -53,31 +53,61 @@ star thresholds, and all Hard-level wall-speed constants).
 
 1. **Letters spoken as sounds, not names** (spec default), except Ъ and
    Ь(/uk Ь), which use their name — see `letterNames` in
-   `data/alphabets.json`. Generic TTS voices often still say the letter's
+   `data/alphabets.js`. Generic TTS voices often still say the letter's
    *name* rather than its phoneme; review the generated audio with Аня
    and adjust (see the note in `tools/generate_audio.py`).
 2. **Win phrases** for uk/en/hr are the spec's own "assumption, to
-   confirm" text, unchanged — see `data/alphabets.json`.
-3. **Syllable lists** (`data/syllables.json`): Russian and Ukrainian use
+   confirm" text, unchanged — see `data/alphabets.js`.
+3. **Syllable lists** (`data/syllables.js`): Russian and Ukrainian use
    standard primer (букварь) CV/VC syllables. English and Croatian lists
    are a reasonable first pass (common consonant+vowel blends) rather
    than linguistically curated sets — worth a native-speaker pass before
    relying on them.
-4. **Hard-level wall tuning**: implemented exactly as specified (8.0s
-   start, 1.0s/60s step, 1.5s cap, 0.5s wrong-tap penalty, push-back on
-   correct) but needs real playtesting with Аня to feel right — all of
-   it is in one place, `CONFIG.hard` in `js/config.js`.
+4. **Hard-level wall tuning**: tuned faster/more competitive than the
+   spec's original defaults per live feedback ("the wall was too slow") —
+   current values (4.0s start, 1.2s/30s step, 1.2s cap, bigger wrong-tap
+   penalty) still need real playtesting with Аня to get exactly right —
+   all of it is in one place, `CONFIG.hard` in `js/config.js`.
 5. **Access protection**: not yet decided — the deployed link will rely
    on an unguessable URL + `robots.txt`/`noindex` for now. Azure Static
    Web Apps' free-plan built-in auth (GitHub/Microsoft login with
    invitations) is the next step if that's not enough.
-6. **Splash/icon image**: used the illustrated reference image you
-   provided directly as `assets/img/splash.jpg` (already stylised rather
-   than a raw photo, which is friendlier for the "don't get indexed"
-   privacy requirement). The character design (hair, antler motif, autumn
-   colours) in the Roblox screenshot you also sent was used only as a
-   style reference for the original SVG girl sprite in `index.html` /
-   `css/styles.css` — nothing from that screenshot is shipped as an asset.
+6. **Splash image**: used the illustrated reference image you provided
+   directly as `assets/img/splash.jpg` (already stylised rather than a
+   raw photo, which is friendlier for the "don't get indexed" privacy
+   requirement).
+7. **Character art**: the girl sprite is now your actual reference
+   illustration (`assets/img/girl.webp`), not a redrawn SVG. Its white
+   background is stripped to transparent at runtime via a flood-fill
+   (`js/character-sprite.js`) rather than a pre-edited second asset —
+   simplest path that needed no image-editing tool. Since it's a single
+   static pose, all animations (idle bob, jump, fall, win bounce) are
+   whole-sprite transforms; there's no per-limb animation (no separate
+   arm-wave) anymore.
+8. **Hard level is a true rolling belt**: 5 cubes are always visible;
+   tapping the correct one removes just that one (she stands on it, it
+   becomes her platform), appends one fresh cube on the right, and the
+   other 4 survive and shift left — see `createBeltGenerator` in
+   `js/levels/hard.js` and `settleHardRound` in `js/game.js`. The upcoming
+   target can land on any of the 5 slots (including a surviving cube,
+   whose letter then silently changes) so the sequence still cycles the
+   alphabet fairly and distractor-matching stays by sound, not position.
+9. **Pause vs. exit**: Pause now actually pauses (freezes the wall/timers
+   behind a "Продолжить" overlay) and every screen has a plain back arrow
+   (top-left, no press-and-hold) that returns straight to the menu — the
+   original spec's "press-and-hold Pause to exit" was replaced per
+   feedback that the hold was uncomfortable. "Сбросить прогресс" on the
+   menu still requires a hold, since wiping saved stars is harder to
+   undo than leaving a level.
+
+### A note on caching while iterating
+
+Every `<script>`/`<link>` tag has a `?v=3` query string. Browsers (and
+Azure's static-file serving) can cache JS/CSS aggressively; without a
+cache-buster, a code change can silently not show up for a returning
+browser (this bit us once during testing — looked exactly like a "stuck"
+game, but it was just a stale cached `game.js`). Bump every `?v=` number
+when you deploy a change and want to make sure it's not served stale.
 
 ## What's not done yet
 
