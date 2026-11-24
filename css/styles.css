@@ -242,8 +242,8 @@ button {
 }
 .girl svg { width: 100%; display: block; }
 
-.girl .girl-arm-back { transform-origin: 68px 114px; }
-.girl .girl-arm-front { transform-origin: 98px 112px; }
+.girl .girl-arm-back { transform-origin: 70px 112px; }
+.girl .girl-arm-front { transform-origin: 94px 112px; }
 
 .girl.idle { animation: idleBob 1.6s ease-in-out infinite; }
 @keyframes idleBob {

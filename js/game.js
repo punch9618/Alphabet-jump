@@ -47,14 +47,15 @@ window.Game = (function () {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
 
-  // Center-to-center pixel offset from the girl to a cube, so the jump
-  // animation lands exactly on the tapped cube instead of a generic hop.
+  // Pixel offset from the girl to a cube's TOP face, so the jump lands her
+  // standing on top of the tapped cube (feet on its top edge) instead of
+  // sunk into its center.
   function computeOffset(fromEl, toEl) {
     const a = fromEl.getBoundingClientRect();
     const b = toEl.getBoundingClientRect();
     return {
       dx: b.left + b.width / 2 - (a.left + a.width / 2),
-      dy: b.top + b.height / 2 - (a.top + a.height / 2)
+      dy: b.top - a.bottom
     };
   }
 
@@ -95,25 +96,33 @@ window.Game = (function () {
     );
   }
 
-  // Hard level only: slides the whole cube strip off-screen left (as if
-  // left behind), then brings the next round's cubes in from the right —
-  // the "conveyor" the child is running along, away from the wall.
-  function slideCubesRowOut() {
-    const row = el.cubesRow;
-    row.style.transition = `transform ${window.CONFIG.anim.rowSlideDuration}ms ease`;
-    row.style.transform = "translateX(-120%)";
-    return wait(window.CONFIG.anim.rowSlideDuration);
-  }
+  // Hard level only: after landing on a cube at (startDx, startDy), she and
+  // the whole cube strip ride left together at a constant speed — a real
+  // conveyor, not a slide transition — until the used cubes are well off
+  // screen, then both snap back to their resting spot (invisible at that
+  // point) and the next round's cubes are rendered.
+  function conveyorAdvance(startDx, startDy) {
+    return new Promise((resolve) => {
+      const distance = el.scene.clientWidth * 1.4;
+      const duration = window.CONFIG.hard.conveyorDurationMs;
+      const startTime = performance.now();
 
-  function slideCubesRowIn(options, onTap) {
-    const row = el.cubesRow;
-    row.style.transition = "none";
-    row.style.transform = "translateX(120%)";
-    renderCubes(options, onTap);
-    void row.offsetWidth; // force reflow so the next transform change transitions
-    row.style.transition = `transform ${window.CONFIG.anim.rowSlideDuration}ms ease`;
-    row.style.transform = "translateX(0)";
-    return wait(window.CONFIG.anim.rowSlideDuration);
+      function frame(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const driftX = -distance * t;
+        el.cubesRow.style.transition = "none";
+        el.cubesRow.style.transform = `translateX(${driftX}px)`;
+        el.girl.style.transform = `translate(${startDx + driftX}px, ${startDy}px) rotate(0deg)`;
+        if (t < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          el.cubesRow.style.transform = "translateX(0px)";
+          el.girl.style.transform = "translate(0px, 0px) rotate(0deg)";
+          resolve();
+        }
+      }
+      requestAnimationFrame(frame);
+    });
   }
 
   function speakTarget(prompt) {
@@ -125,19 +134,10 @@ window.Game = (function () {
     if (next) window.AudioManager.preloadVoice(session.alphabetCode, [next.audioKey]);
   }
 
-  function startRound({ conveyor } = {}) {
+  function startRound() {
     const prompt = session.prompts[session.index];
-    if (conveyor) {
-      session.locked = true;
-      slideCubesRowOut().then(() => {
-        slideCubesRowIn(prompt.options, handleTap).then(() => {
-          session.locked = false;
-        });
-      });
-    } else {
-      session.locked = false;
-      renderCubes(prompt.options, handleTap);
-    }
+    session.locked = false;
+    renderCubes(prompt.options, handleTap);
     speakTarget(prompt);
     preloadNext();
     updateProgress();
@@ -160,20 +160,30 @@ window.Game = (function () {
       window.AudioManager.playSfx("jump");
       if (session.wall) session.wall.onCorrect();
 
+      const isHard = session.levelKey === "hard";
       const { dx, dy } = computeOffset(el.girl, cubeEl);
       el.girl.classList.remove("idle");
       await jumpTo(dx, dy, window.CONFIG.anim.jumpOutDuration);
+      el.girl.style.transform = `translate(${dx}px, ${dy}px) rotate(0deg)`;
       speakTarget(prompt);
       await wait(window.CONFIG.anim.jumpStandPause);
-      await jumpBack(dx, dy, window.CONFIG.anim.jumpBackDuration);
-      el.girl.classList.add("idle");
 
       session.index += 1;
       updateProgress();
-      if (session.index >= session.prompts.length) {
+      const levelFinished = session.index >= session.prompts.length;
+
+      if (isHard && !levelFinished) {
+        await conveyorAdvance(dx, dy);
+        el.girl.classList.add("idle");
+      } else {
+        await jumpBack(dx, dy, window.CONFIG.anim.jumpBackDuration);
+        el.girl.classList.add("idle");
+      }
+
+      if (levelFinished) {
         finishWin();
       } else {
-        startRound({ conveyor: session.levelKey === "hard" });
+        startRound();
       }
     } else {
       window.AudioManager.playSfx("wrong");

@@ -26,13 +26,14 @@ window.CONFIG = {
   // Hard level: the chasing wall.
   hard: {
     lives: 3,
-    startSecondsPerLetter: 8.0,
+    startSecondsPerLetter: 6.0,
     speedupStep: 1.0,       // seconds removed per interval
-    speedupIntervalMs: 60000, // every 60s of play
+    speedupIntervalMs: 45000, // every 45s of play (faster ramp-up = more competitive)
     minSecondsPerLetter: 1.5, // cap, game must stay winnable here
     correctPushBackSeconds: 3.0, // wall moves back this many "seconds" worth of distance on a correct tap
-    wrongPenaltySeconds: 0.5,    // wall moves closer by this many "seconds" worth of distance on a wrong tap
-    startDistanceUnits: 9.0      // distance (same units as above) the wall starts/resets to
+    wrongPenaltySeconds: 0.7,    // wall moves closer by this many "seconds" worth of distance on a wrong tap
+    startDistanceUnits: 9.0,     // distance (same units as above) the wall starts/resets to
+    conveyorDurationMs: 700      // how long the cube strip (and the girl riding it) takes to ride left between rounds
   },
 
   // Press-and-hold duration (ms) for parent-protected controls.
@@ -45,8 +46,7 @@ window.CONFIG = {
     jumpBackDuration: 450,
     shakeDuration: 400,
     fallDuration: 900,
-    cubeRevealStagger: 60,
-    rowSlideDuration: 400
+    cubeRevealStagger: 60
   },
 
   // Fireworks duration on the win screen (ms).
