@@ -8,12 +8,13 @@ window.Main = (function () {
 
   let alphabets = null;
   let syllables = null;
-  let state = { alphabetCode: "ru", levelKey: "easy" };
+  let state = { alphabetCode: "ru", levelKey: "easy", characterId: "anya" };
+  const spriteCache = {}; // character id -> processed (background-removed) data URL
 
   const screens = {};
 
   function cacheScreens() {
-    ["splash", "menu", "game", "win", "gameover"].forEach((name) => {
+    ["splash", "character", "menu", "game", "win", "gameover"].forEach((name) => {
       screens[name] = document.getElementById("screen-" + name);
     });
   }
@@ -57,6 +58,46 @@ window.Main = (function () {
     });
   }
 
+  function renderCharacterButtons() {
+    const row = document.getElementById("character-buttons");
+    row.innerHTML = "";
+    window.CHARACTERS.forEach((c) => {
+      const btn = document.createElement("button");
+      btn.className = "choice-button character-button" + (c.id === state.characterId ? " selected" : "");
+      const src = spriteCache[c.id] || c.src;
+      btn.innerHTML = `<img class="character-thumb" data-char-id="${c.id}" src="${src}" alt="" /><span>${c.name}</span>`;
+      btn.addEventListener("click", () => {
+        state.characterId = c.id;
+        renderCharacterButtons();
+      });
+      row.appendChild(btn);
+    });
+  }
+
+  function applyCharacterSprite() {
+    const character = window.CHARACTERS.find((c) => c.id === state.characterId) || window.CHARACTERS[0];
+    const src = spriteCache[character.id] || character.src;
+    document.querySelectorAll(".girl-sprite-img").forEach((img) => {
+      img.src = src;
+    });
+  }
+
+  function loadCharacterSprites() {
+    const jobs = window.CHARACTERS.map((c) =>
+      window.CharacterSprite.loadProcessed(c.src).then((dataUrl) => {
+        spriteCache[c.id] = dataUrl;
+        const thumb = document.querySelector(`.character-thumb[data-char-id="${c.id}"]`);
+        if (thumb) thumb.src = dataUrl;
+        applyCharacterSprite();
+      })
+    );
+    const catJob = window.CharacterSprite.loadProcessed("assets/img/cat-buba.webp").then((dataUrl) => {
+      const catImg = document.getElementById("progress-cat");
+      if (catImg) catImg.src = dataUrl;
+    });
+    return Promise.all(jobs.concat([catJob]));
+  }
+
   function renderLevelStars() {
     const row = document.getElementById("level-buttons");
     row.innerHTML = "";
@@ -75,6 +116,7 @@ window.Main = (function () {
 
   function startSelectedGame() {
     showScreen("game");
+    applyCharacterSprite();
     window.Game.start({
       alphabetCode: state.alphabetCode,
       alphabetData: alphabets[state.alphabetCode],
@@ -85,6 +127,7 @@ window.Main = (function () {
 
   function onLevelWin({ alphabetCode, alphabetData, stars }) {
     showScreen("win");
+    applyCharacterSprite();
     document.getElementById("win-title").textContent = alphabetData.winPhrase;
     document.getElementById("win-stars").textContent = starString(stars);
     const canvas = document.getElementById("win-canvas");
@@ -99,8 +142,10 @@ window.Main = (function () {
   function wireButtons() {
     document.getElementById("btn-play-splash").addEventListener("click", async () => {
       await window.AudioManager.unlock();
-      showMenu();
+      showScreen("character");
     });
+
+    document.getElementById("btn-character-next").addEventListener("click", showMenu);
 
     document.getElementById("btn-start-game").addEventListener("click", startSelectedGame);
 
@@ -144,23 +189,16 @@ window.Main = (function () {
     );
   }
 
-  function loadCharacterSprite() {
-    window.CharacterSprite.loadProcessed("assets/img/girl.webp").then((dataUrl) => {
-      document.querySelectorAll(".girl-sprite-img").forEach((img) => {
-        img.src = dataUrl;
-      });
-    });
-  }
-
   function init() {
     cacheScreens();
     preventAccidentalGestures();
     loadData();
-    loadCharacterSprite();
     renderAlphabetButtons();
     renderLevelStars();
+    renderCharacterButtons();
     wireButtons();
     showScreen("splash");
+    loadCharacterSprites();
   }
 
   document.addEventListener("DOMContentLoaded", init);

@@ -7,7 +7,7 @@
 <title>Алфавит-прыжки</title>
 <link rel="icon" href="assets/img/splash.jpg" />
 <link rel="manifest" href="manifest.webmanifest" />
-<link rel="stylesheet" href="css/styles.css?v=3" />
+<link rel="stylesheet" href="css/styles.css?v=4" />
 </head>
 <body>
 
@@ -24,6 +24,13 @@
     <img class="splash-bg" src="assets/img/splash.jpg" alt="" />
     <div class="splash-overlay"></div>
     <button id="btn-play-splash" class="big-button splash-play">Играть</button>
+  </section>
+
+  <!-- 1b. Character select -->
+  <section id="screen-character" class="screen">
+    <h1 class="menu-title">Выбери героя</h1>
+    <div id="character-buttons" class="choice-row character-row"></div>
+    <button id="btn-character-next" class="big-button menu-play">Играть</button>
   </section>
 
   <!-- 2. Menu -->
@@ -52,7 +59,12 @@
       <button id="btn-back-game" class="icon-button back-button" aria-label="В меню">&#8592;</button>
 
       <div class="hud">
-        <div id="progress-bar" class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+        <div id="progress-bar" class="progress-bar">
+          <div class="progress-track">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+          <img id="progress-cat" class="progress-cat" src="assets/img/cat-buba.webp" alt="" />
+        </div>
         <div id="lives" class="lives"></div>
         <button id="btn-repeat" class="icon-button repeat-button" aria-label="Повторить">&#128264;</button>
         <button id="btn-pause" class="icon-button pause-button" aria-label="Пауза">&#9208;</button>
@@ -65,7 +77,7 @@
       <div id="stance-cube" class="cube stance-cube hidden"></div>
 
       <div id="girl" class="girl idle">
-        <img class="girl-sprite-img" src="assets/img/girl.webp" alt="" />
+        <img class="girl-sprite-img" src="assets/img/girl-anya.webp" alt="" />
       </div>
 
       <div id="cubes-row" class="cubes-row"></div>
@@ -85,7 +97,7 @@
     <canvas id="win-canvas" class="win-canvas"></canvas>
     <div class="win-card">
       <div id="win-girl" class="girl happy win-girl">
-        <img class="girl-sprite-img" src="assets/img/girl.webp" alt="" />
+        <img class="girl-sprite-img" src="assets/img/girl-anya.webp" alt="" />
       </div>
       <h2 id="win-title" class="win-title">Поздравляю!</h2>
       <div id="win-stars" class="win-stars"></div>
@@ -109,18 +121,19 @@
     </div>
   </section>
 
-  <script src="data/alphabets.js?v=3"></script>
-  <script src="data/syllables.js?v=3"></script>
-  <script src="js/config.js?v=3"></script>
-  <script src="js/storage.js?v=3"></script>
-  <script src="js/audio.js?v=3"></script>
-  <script src="js/effects.js?v=3"></script>
-  <script src="js/character-sprite.js?v=3"></script>
-  <script src="js/utils.js?v=3"></script>
-  <script src="js/levels/easy.js?v=3"></script>
-  <script src="js/levels/medium.js?v=3"></script>
-  <script src="js/levels/hard.js?v=3"></script>
-  <script src="js/game.js?v=3"></script>
-  <script src="js/main.js?v=3"></script>
+  <script src="data/alphabets.js?v=4"></script>
+  <script src="data/syllables.js?v=4"></script>
+  <script src="data/characters.js?v=4"></script>
+  <script src="js/config.js?v=4"></script>
+  <script src="js/storage.js?v=4"></script>
+  <script src="js/audio.js?v=4"></script>
+  <script src="js/effects.js?v=4"></script>
+  <script src="js/character-sprite.js?v=4"></script>
+  <script src="js/utils.js?v=4"></script>
+  <script src="js/levels/easy.js?v=4"></script>
+  <script src="js/levels/medium.js?v=4"></script>
+  <script src="js/levels/hard.js?v=4"></script>
+  <script src="js/game.js?v=4"></script>
+  <script src="js/main.js?v=4"></script>
 </body>
 </html>

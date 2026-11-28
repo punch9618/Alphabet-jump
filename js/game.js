@@ -11,6 +11,7 @@ window.Game = (function () {
     el.screenGame = document.getElementById("screen-game");
     el.scene = document.getElementById("game-scene");
     el.progressFill = document.getElementById("progress-fill");
+    el.progressCat = document.getElementById("progress-cat");
     el.lives = document.getElementById("lives");
     el.btnRepeat = document.getElementById("btn-repeat");
     el.btnPause = document.getElementById("btn-pause");
@@ -212,6 +213,7 @@ window.Game = (function () {
   function updateProgress() {
     const pct = (session.index / window.CONFIG.roundsToWin) * 100;
     el.progressFill.style.width = pct + "%";
+    el.progressCat.style.left = pct + "%";
   }
 
   async function handleTap(value, cubeEl) {
