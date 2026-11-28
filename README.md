@@ -99,10 +99,20 @@ star thresholds, and all Hard-level wall-speed constants).
    feedback that the hold was uncomfortable. "Сбросить прогресс" on the
    menu still requires a hold, since wiping saved stars is harder to
    undo than leaving a level.
+10. **Character select**: a new screen between splash and menu lets the
+    child pick Аня / Сашка / Лідія (`data/characters.js`), each the
+    owner's own reference art with its background removed the same way
+    as Аня's originally was. The choice is kept only in memory for the
+    session (not saved to `localStorage`) — easy to add if it should
+    persist across visits.
+11. **Progress bar**: restyled as a candy strip with a cat (Buba) riding
+    the fill boundary (`#progress-cat` in `index.html`, styling in
+    `css/styles.css`). Same percentage-of-40 logic as before — only the
+    skin changed, in `updateProgress()` in `js/game.js`.
 
 ### A note on caching while iterating
 
-Every `<script>`/`<link>` tag has a `?v=3` query string. Browsers (and
+Every `<script>`/`<link>` tag has a `?v=4` query string. Browsers (and
 Azure's static-file serving) can cache JS/CSS aggressively; without a
 cache-buster, a code change can silently not show up for a returning
 browser (this bit us once during testing — looked exactly like a "stuck"
