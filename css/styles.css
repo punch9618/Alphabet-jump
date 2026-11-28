@@ -218,13 +218,19 @@ button {
 /* The candy artwork sits under a cream "mask" that shrinks from the left
    as progress advances, revealing the candy up to where the cat stands —
    same percentage logic as before, applied to `left` instead of `width`
-   so the candy texture itself never rescales. */
-.candy-strip {
+   so the candy texture itself never rescales.
+   The source art is drawn on the "/" diagonal, at its native size (no
+   canvas resampling, which looked muddy) — rotated level with a plain
+   CSS transform and clipped by the track's own overflow:hidden. */
+.candy-strip-img {
   position: absolute;
-  inset: 0;
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-  background-position: center;
+  top: 50%;
+  left: 50%;
+  width: 896px;
+  height: 1190px;
+  max-width: none;
+  transform: translate(-50%, -50%) rotate(29.3deg);
+  pointer-events: none;
 }
 .progress-mask {
   position: absolute;

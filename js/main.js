@@ -95,11 +95,9 @@ window.Main = (function () {
       const catImg = document.getElementById("progress-cat");
       if (catImg) catImg.src = dataUrl;
     });
-    // The candy artwork is drawn on the "/" diagonal; rotate it level and
-    // trim the white margin so it reads as a horizontal progress strip.
-    const candyJob = window.CharacterSprite.loadProcessedRotated("assets/img/candy.webp", 45).then((dataUrl) => {
+    const candyJob = window.CharacterSprite.loadProcessed("assets/img/candy.webp").then((dataUrl) => {
       const strip = document.getElementById("candy-strip");
-      if (strip) strip.style.backgroundImage = `url(${dataUrl})`;
+      if (strip) strip.src = dataUrl;
     });
     return Promise.all(jobs.concat([catJob, candyJob]));
   }

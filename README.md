@@ -109,10 +109,20 @@ star thresholds, and all Hard-level wall-speed constants).
     the fill boundary (`#progress-cat` in `index.html`, styling in
     `css/styles.css`). Same percentage-of-40 logic as before — only the
     skin changed, in `updateProgress()` in `js/game.js`.
+    The candy artwork is drawn on a diagonal; `.candy-strip-img` rotates
+    it level with a plain CSS `transform` (native resolution, no canvas
+    resampling — an earlier canvas-rotate-and-stretch attempt looked
+    muddy). The `29.3deg`/`896x1190px` values are specific to
+    `assets/img/candy.webp`'s actual content — they were computed, not
+    guessed, from the pixel centroid and principal axis of its non-white
+    pixels (see the one-off analysis script in this project's history if
+    the art is ever swapped: sample every other pixel, find non-white
+    ones, centroid = mean (x,y), angle = principal axis of their
+    covariance matrix).
 
 ### A note on caching while iterating
 
-Every `<script>`/`<link>` tag has a `?v=4` query string. Browsers (and
+Every `<script>`/`<link>` tag has a `?v=8` query string. Browsers (and
 Azure's static-file serving) can cache JS/CSS aggressively; without a
 cache-buster, a code change can silently not show up for a returning
 browser (this bit us once during testing — looked exactly like a "stuck"
