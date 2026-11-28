@@ -95,7 +95,13 @@ window.Main = (function () {
       const catImg = document.getElementById("progress-cat");
       if (catImg) catImg.src = dataUrl;
     });
-    return Promise.all(jobs.concat([catJob]));
+    // The candy artwork is drawn on the "/" diagonal; rotate it level and
+    // trim the white margin so it reads as a horizontal progress strip.
+    const candyJob = window.CharacterSprite.loadProcessedRotated("assets/img/candy.webp", 45).then((dataUrl) => {
+      const strip = document.getElementById("candy-strip");
+      if (strip) strip.style.backgroundImage = `url(${dataUrl})`;
+    });
+    return Promise.all(jobs.concat([catJob, candyJob]));
   }
 
   function renderLevelStars() {
@@ -125,14 +131,21 @@ window.Main = (function () {
     });
   }
 
+  function currentWinPhrase(alphabetCode, alphabetData) {
+    const character = window.CHARACTERS.find((c) => c.id === state.characterId) || window.CHARACTERS[0];
+    const name = (character.names && character.names[alphabetCode]) || character.name;
+    return alphabetData.winPhraseTemplate.replace("{name}", name);
+  }
+
   function onLevelWin({ alphabetCode, alphabetData, stars }) {
     showScreen("win");
     applyCharacterSprite();
-    document.getElementById("win-title").textContent = alphabetData.winPhrase;
+    const winPhrase = currentWinPhrase(alphabetCode, alphabetData);
+    document.getElementById("win-title").textContent = winPhrase;
     document.getElementById("win-stars").textContent = starString(stars);
     const canvas = document.getElementById("win-canvas");
     window.Effects.start(canvas, window.CONFIG.winFireworksDuration);
-    window.AudioManager.speak(alphabetCode, "win", alphabetData.winPhrase);
+    window.AudioManager.speak(alphabetCode, "win-" + state.characterId, winPhrase);
   }
 
   function onGameOver() {
@@ -155,6 +168,7 @@ window.Main = (function () {
     document.getElementById("btn-retry").addEventListener("click", startSelectedGame);
     document.getElementById("btn-gameover-menu").addEventListener("click", showMenu);
 
+    document.getElementById("btn-back-menu").addEventListener("click", () => showScreen("character"));
     document.getElementById("btn-back-game").addEventListener("click", showMenu);
     document.getElementById("btn-back-win").addEventListener("click", showMenu);
     document.getElementById("btn-back-gameover").addEventListener("click", showMenu);

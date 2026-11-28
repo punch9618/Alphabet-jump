@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Generate all pre-recorded voice MP3s for Alphabet Jump using Azure AI Speech.
 
-Reads data/alphabets.json and data/syllables.json (relative to the repo
-root) and writes one MP3 per letter, per syllable, and the win phrase, into
-assets/audio/<alphabet-code>/.
+Reads data/alphabets.js, data/syllables.js and data/characters.js
+(relative to the repo root) and writes one MP3 per letter, per syllable,
+and one win phrase per character, into assets/audio/<alphabet-code>/.
 
 Usage:
     AZURE_SPEECH_KEY=xxxxx AZURE_SPEECH_REGION=westeurope \
@@ -19,6 +19,7 @@ for the full neural voice list):
 import json
 import os
 import pathlib
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -89,6 +90,18 @@ def write_mp3(out_dir: pathlib.Path, filename_key: str, audio_bytes: bytes):
     print(f"  wrote {path.relative_to(REPO_ROOT)}")
 
 
+def load_js_data(filename: str):
+    """Reads one of the project's data/*.js files (a single
+    `window.NAME = {...};` assignment with double-quoted JSON-style
+    object/array literals) and returns the parsed value, without needing a
+    JS engine."""
+    text = (DATA_DIR / filename).read_text(encoding="utf-8")
+    match = re.search(r"=\s*(\{.*\}|\[.*\])\s*;?\s*$", text, re.DOTALL)
+    if not match:
+        raise ValueError(f"Couldn't find a window.X = {{...}}; assignment in {filename}")
+    return json.loads(match.group(1))
+
+
 def main():
     key = os.environ.get("AZURE_SPEECH_KEY")
     region = os.environ.get("AZURE_SPEECH_REGION")
@@ -100,8 +113,9 @@ def main():
         )
         sys.exit(1)
 
-    alphabets = json.loads((DATA_DIR / "alphabets.json").read_text(encoding="utf-8"))
-    syllables = json.loads((DATA_DIR / "syllables.json").read_text(encoding="utf-8"))
+    alphabets = load_js_data("alphabets.js")
+    syllables = load_js_data("syllables.js")
+    characters = load_js_data("characters.js")
 
     only_lang = sys.argv[1] if len(sys.argv) > 1 else None
 
@@ -137,12 +151,16 @@ def main():
                     continue
                 write_mp3(out_dir, syll, audio)
 
-        print(f"[{lang}] win phrase...")
-        try:
-            audio = synthesize(alpha["winPhrase"], lang, key, region)
-            write_mp3(out_dir, "win", audio)
-        except urllib.error.HTTPError as e:
-            print(f"  FAILED win phrase: {e}", file=sys.stderr)
+        print(f"[{lang}] win phrases (one per character)...")
+        for character in characters:
+            name = character.get("names", {}).get(lang, character["name"])
+            text = alpha["winPhraseTemplate"].replace("{name}", name)
+            try:
+                audio = synthesize(text, lang, key, region)
+            except urllib.error.HTTPError as e:
+                print(f"  FAILED win phrase for '{character['id']}': {e}", file=sys.stderr)
+                continue
+            write_mp3(out_dir, f"win-{character['id']}", audio)
 
     print("Done. Remember to also add royalty-free sound effects under assets/sfx/:")
     print("  jump.mp3, correct.mp3, wrong.mp3, wall.mp3, fall.mp3, win.mp3")

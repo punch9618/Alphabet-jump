@@ -212,7 +212,7 @@ window.Game = (function () {
 
   function updateProgress() {
     const pct = (session.index / window.CONFIG.roundsToWin) * 100;
-    el.progressFill.style.width = pct + "%";
+    el.progressFill.style.left = pct + "%";
     el.progressCat.style.left = pct + "%";
   }
 

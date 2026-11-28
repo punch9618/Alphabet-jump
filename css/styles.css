@@ -215,19 +215,23 @@ button {
   overflow: hidden;
   box-shadow: inset 0 2px 4px rgba(0,0,0,0.18);
 }
-.progress-fill {
-  height: 100%;
-  width: 0%;
-  background: repeating-linear-gradient(
-    -45deg,
-    #ff6b6b 0 10px,
-    #ffd93d 10px 20px,
-    #4ecdc4 20px 30px,
-    #6c5ce7 30px 40px,
-    #ff85c0 40px 50px,
-    #2ed573 50px 60px
-  );
-  transition: width 0.3s ease;
+/* The candy artwork sits under a cream "mask" that shrinks from the left
+   as progress advances, revealing the candy up to where the cat stands —
+   same percentage logic as before, applied to `left` instead of `width`
+   so the candy texture itself never rescales. */
+.candy-strip {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+.progress-mask {
+  position: absolute;
+  top: 0; bottom: 0; right: 0;
+  left: 0%;
+  background: #fff8ec;
+  transition: left 0.3s ease;
 }
 .progress-cat {
   position: absolute;

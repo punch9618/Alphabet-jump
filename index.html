@@ -7,7 +7,7 @@
 <title>Алфавит-прыжки</title>
 <link rel="icon" href="assets/img/splash.jpg" />
 <link rel="manifest" href="manifest.webmanifest" />
-<link rel="stylesheet" href="css/styles.css?v=4" />
+<link rel="stylesheet" href="css/styles.css?v=5" />
 </head>
 <body>
 
@@ -35,6 +35,7 @@
 
   <!-- 2. Menu -->
   <section id="screen-menu" class="screen">
+    <button id="btn-back-menu" class="icon-button back-button" aria-label="Выбор героя">&#8592;</button>
     <h1 class="menu-title">Алфавит-прыжки</h1>
 
     <div class="menu-block">
@@ -61,7 +62,8 @@
       <div class="hud">
         <div id="progress-bar" class="progress-bar">
           <div class="progress-track">
-            <div id="progress-fill" class="progress-fill"></div>
+            <div id="candy-strip" class="candy-strip"></div>
+            <div id="progress-fill" class="progress-mask"></div>
           </div>
           <img id="progress-cat" class="progress-cat" src="assets/img/cat-buba.webp" alt="" />
         </div>
@@ -121,19 +123,19 @@
     </div>
   </section>
 
-  <script src="data/alphabets.js?v=4"></script>
-  <script src="data/syllables.js?v=4"></script>
-  <script src="data/characters.js?v=4"></script>
-  <script src="js/config.js?v=4"></script>
-  <script src="js/storage.js?v=4"></script>
-  <script src="js/audio.js?v=4"></script>
-  <script src="js/effects.js?v=4"></script>
-  <script src="js/character-sprite.js?v=4"></script>
-  <script src="js/utils.js?v=4"></script>
-  <script src="js/levels/easy.js?v=4"></script>
-  <script src="js/levels/medium.js?v=4"></script>
-  <script src="js/levels/hard.js?v=4"></script>
-  <script src="js/game.js?v=4"></script>
-  <script src="js/main.js?v=4"></script>
+  <script src="data/alphabets.js?v=5"></script>
+  <script src="data/syllables.js?v=5"></script>
+  <script src="data/characters.js?v=5"></script>
+  <script src="js/config.js?v=5"></script>
+  <script src="js/storage.js?v=5"></script>
+  <script src="js/audio.js?v=5"></script>
+  <script src="js/effects.js?v=5"></script>
+  <script src="js/character-sprite.js?v=5"></script>
+  <script src="js/utils.js?v=5"></script>
+  <script src="js/levels/easy.js?v=5"></script>
+  <script src="js/levels/medium.js?v=5"></script>
+  <script src="js/levels/hard.js?v=5"></script>
+  <script src="js/game.js?v=5"></script>
+  <script src="js/main.js?v=5"></script>
 </body>
 </html>
