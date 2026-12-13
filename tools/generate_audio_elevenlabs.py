@@ -165,10 +165,19 @@ REVIEW_RECOMMENDED = {
 }
 
 
-def slug(text: str) -> str:
-    """Must match the encodeURIComponent() scheme used by js/audio.js."""
-    from urllib.parse import quote
-    return quote(text, safe="")
+def filename_for(text: str) -> str:
+    """The on-disk filename for a given letter/syllable/key.
+
+    js/audio.js builds the request URL as
+    `assets/audio/<lang>/${encodeURIComponent(key)}.mp3` — browsers send
+    that percent-escaped path as-is, and the web server (or Azure Static
+    Web Apps) decodes it back to the real, literal filename before
+    looking the file up on disk. So the file on disk must be named with
+    the raw text (e.g. "М.mp3"), NOT the percent-encoded form
+    ("%D0%9C.mp3") — writing the encoded form here was a bug: the server
+    would 404 looking for a file whose name has an actual "%" in it.
+    """
+    return text
 
 
 def synthesize(text: str, voice_id: str, api_key: str) -> bytes:
@@ -212,7 +221,7 @@ def list_voices(api_key: str):
 
 def write_mp3(out_dir: pathlib.Path, filename_key: str, audio_bytes: bytes):
     out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / f"{slug(filename_key)}.mp3"
+    path = out_dir / f"{filename_for(filename_key)}.mp3"
     path.write_bytes(audio_bytes)
     print(f"  wrote {path.relative_to(REPO_ROOT)}")
     return path
