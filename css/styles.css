@@ -467,7 +467,10 @@ button {
   0%, 100% { transform: rotate(0deg); }
   50% { transform: rotate(90deg); }
 }
-@media (orientation: portrait) and (max-width: 900px) {
+/* Only nag touch devices to rotate — a resizable desktop/laptop browser
+   window (mouse/trackpad, no true "orientation") can be just as narrow
+   and tall as a portrait tablet without needing this hint at all. */
+@media (orientation: portrait) and (max-width: 900px) and (pointer: coarse) {
   .rotate-hint { display: flex; }
 }
 
