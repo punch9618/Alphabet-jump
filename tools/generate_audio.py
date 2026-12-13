@@ -103,6 +103,16 @@ def load_js_data(filename: str):
 
 
 def main():
+    # Letters/syllables printed below are non-ASCII (Cyrillic, etc.); on
+    # Windows, stdout defaults to the legacy console codepage, which can't
+    # encode them and crashes the print. Force UTF-8 if possible.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8")
+            except Exception:
+                pass
+
     key = os.environ.get("AZURE_SPEECH_KEY")
     region = os.environ.get("AZURE_SPEECH_REGION")
     if not key or not region:

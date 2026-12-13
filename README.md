@@ -12,9 +12,12 @@ owner has:
 - **Voice & TTS**: the game currently speaks every prompt with the
   browser's built-in `speechSynthesis` (see `js/audio.js`). This is a
   stand-in only — the spec explicitly wants identical-everywhere
-  pre-recorded MP3s. Run `tools/generate_audio.py` with an Azure AI Speech
-  key to generate the real files; the game will automatically prefer a
-  real MP3 over the speech-synthesis fallback as soon as one exists at
+  pre-recorded MP3s. Run `tools/generate_audio.py` (Azure AI Speech) or
+  `tools/generate_audio_elevenlabs.py` (ElevenLabs — see that script's own
+  header for full setup/usage, including how it makes single letters say
+  their *sound* rather than their *name*, e.g. "ммм" not "эм") to generate
+  the real files; the game will automatically prefer a real MP3 over the
+  speech-synthesis fallback as soon as one exists at
   `assets/audio/<lang>/<slug>.mp3`.
 - **Sound effects** (jump, correct, wrong, wall, fall, win fanfare):
   currently a tiny synthesized beep per effect (see `BEEP_FALLBACKS` in

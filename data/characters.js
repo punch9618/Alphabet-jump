@@ -6,21 +6,21 @@
 // same approach the spec used for Аня/Anya/Anja.
 window.CHARACTERS = [
   {
-    id: "anya",
-    name: "Аня",
-    src: "assets/img/girl-anya.webp",
-    names: { ru: "Аня", uk: "Аня", en: "Anya", hr: "Anja" }
+    "id": "anya",
+    "name": "Аня",
+    "src": "assets/img/girl-anya.webp",
+    "names": { "ru": "Аня", "uk": "Аня", "en": "Anya", "hr": "Anja" }
   },
   {
-    id: "sasha",
-    name: "Сашка",
-    src: "assets/img/girl-sasha.webp",
-    names: { ru: "Сашка", uk: "Сашка", en: "Sasha", hr: "Saška" }
+    "id": "sasha",
+    "name": "Сашка",
+    "src": "assets/img/girl-sasha.webp",
+    "names": { "ru": "Сашка", "uk": "Сашка", "en": "Sasha", "hr": "Saška" }
   },
   {
-    id: "lidia",
-    name: "Лідія",
-    src: "assets/img/girl-lidia.webp",
-    names: { ru: "Лидия", uk: "Лідія", en: "Lidia", hr: "Lidija" }
+    "id": "lidia",
+    "name": "Лідія",
+    "src": "assets/img/girl-lidia.webp",
+    "names": { "ru": "Лидия", "uk": "Лідія", "en": "Lidia", "hr": "Lidija" }
   }
 ];
